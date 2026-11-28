@@ -23,7 +23,7 @@ Reading all 31 moons' headers took less than a tenth of a second. Your savings d
 ## What it doesn't do
 
 - **It won't help on later launches** if your moons haven't changed. LLL already skips them.
-- **It only covers moon scenes** in `.lethalbundle` files. Interiors, scrap, enemies, cosmetics and other mod files still load as usual, and they can be most of a big pack. Compression mods such as [Faster Load AssetBundles](https://thunderstore.io/c/lethal-company/p/DiFFoZ/BepInEx_Faster_Load_AssetBundles_Patcher/) work on those too, but using one with LazyMoons hasn't been tested.
+- **It only covers moon scenes** in `.lethalbundle` files. Interiors, scrap, enemies, cosmetics and other mod files still load as usual, and they can be most of a big pack. Compression mods such as [Faster Load AssetBundles](https://thunderstore.io/c/lethal-company/p/DiFFoZ/BepInEx_Faster_Load_AssetBundles_Patcher/) work on those too. Faster Load 1.2.0 and LazyMoons worked together in one test, with Faster Load's copies of the moons already made; see [TESTING.md](TESTING.md).
 - **Moons still load when you route to them**, so you may wait a moment there, just as on any later launch.
 - LLL keeps a moon loaded after takeoff, until you route to another one.
 

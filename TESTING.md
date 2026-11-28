@@ -21,6 +21,14 @@ Two runs, one with the prototype and one with the 0.1.0 build. Each was a first 
 - Both landings used the right scene and generated the facility, and both takeoffs worked.
 - Bozoros unloaded after routing to Xenos, and both were unloaded after routing to Experimentation.
 
+## With Faster Load AssetBundles 1.2.0
+
+One run with the 0.1.0 build and Faster Load together, as a first launch. Faster Load already had copies of the moon files from earlier tests.
+- All 11 checks passed. LLL skipped all 31 moons, and Faster Load's copies were used for Bozoros and Xenos.
+- Memory was 4308 MB at the main menu, compared with 4403 MB for LazyMoons alone (one run each).
+- Unity logged `Source mesh Cylinder.002 is skipped because it does not allow read access` twice while building an interior. The two landing runs without Faster Load didn't log it. Every landing had a different random layout, so the interior is the likeliest cause, but one run can't rule out either mod.
+- **Not tested:** visiting a moon before Faster Load has a copy of it. LazyMoons keeps moons from loading at launch, so Faster Load should make each moon's copy when that moon first loads.
+
 ## Entries compared with LLL's own
 
 `tools/check_headers.py` compared the headers with the list LLL had made itself: 31 of 31 moons were found, and all the scene names matched. Two parts of each entry can differ, because headers don't have this information:
@@ -31,7 +39,7 @@ Two runs, one with the prototype and one with the 0.1.0 build. Each was a first 
 
 - Multiplayer. LLL's list isn't part of what it sends over the network in the code read for this, but nobody has joined a game with it yet.
 - Landing on the other 29 moons.
-- A full modpack, or using it with Faster Load AssetBundles, BundleSlimmer or BaconMemory.
+- A full modpack, or using it with BundleSlimmer or BaconMemory. Faster Load was tested only as described above.
 - A crash partway through a first launch. LLL saves its list only after everything has loaded, so in theory such a crash could repeat on every launch. That's from reading its code; it hasn't been reproduced.
 - Other versions of LLL. LazyMoons only edits lists in format 2. If there's no list yet, it writes one in format 2. If LLL expects another format, LLL 1.7.13's code would ignore the list and make a new one.
 
