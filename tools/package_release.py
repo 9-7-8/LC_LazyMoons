@@ -1,0 +1,40 @@
+"""python -I tools/package_release.py
+Builds the Thunderstore package release/LazyMoons-<version>.zip. LazyMoons is a preloader patcher, so its DLL goes in
+BepInEx/patchers (not plugins). Build it first: dotnet build -c Release src/LazyMoons"""
+import json, os, re, struct, zipfile
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+at = lambda *p: os.path.join(R, *p)
+version = re.search(r"<Version>([0-9.]+)</Version>", open(at("src", "LazyMoons", "LazyMoons.csproj"), encoding="utf-8").read()).group(1)
+assert f"## {version}\n" in open(at("release", "CHANGELOG.md"), encoding="utf-8").read(), "no changelog entry for " + version
+
+manifest = {
+    "name": "LazyMoons",
+    "version_number": version,
+    "website_url": "https://github.com/9-7-8/LC_LazyMoons",
+    "description": "Less RAM on the first launch after adding or updating custom moons: LethalLevelLoader no longer loads every new moon at startup. Moons load when you route to them. Performance and memory fix for moon modpacks.",
+    "dependencies": ["BepInEx-BepInExPack-5.4.2305", "IAmBatby-LethalLevelLoader-1.7.13"],
+}
+assert len(manifest["description"]) <= 250, len(manifest["description"])
+
+with open(at("release", "icon.png"), "rb") as f:
+    assert struct.unpack(">II", f.read(24)[16:24]) == (256, 256), "the icon must be 256x256"
+
+dll = at("src", "LazyMoons", "bin", "Release", "netstandard2.1", "LazyMoons.dll")
+for source in ("Patcher.cs", "BundleHeader.cs", "LazyMoons.csproj"):
+    assert os.path.getmtime(dll) >= os.path.getmtime(at("src", "LazyMoons", source)), "build again: " + source + " is newer than the DLL"
+
+out = at("release", f"LazyMoons-{version}.zip")
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("manifest.json", json.dumps(manifest, indent=2))
+    for name in ("icon.png", "README.md", "CHANGELOG.md"): z.write(at("release", name), name)
+    z.write(at("LICENSE"), "LICENSE")
+    z.write(dll, "BepInEx/patchers/LazyMoons/LazyMoons.dll")
+print("PACKAGE", out, os.path.getsize(out) // 1024, "KB; description", len(manifest["description"]), "characters")
+with zipfile.ZipFile(out) as z:
+    for i in z.infolist(): print("  ", i.filename, i.file_size)
+    for i in z.infolist():
+        data = z.read(i).lower()
+        for word in (b"is" + b"abe", b"ix" + b"ora"):
+            assert word not in data and word.decode().encode("utf-16-le") not in data, (i.filename, "contains a private name")
+print("no private names in the package")

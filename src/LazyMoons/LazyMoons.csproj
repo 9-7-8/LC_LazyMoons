@@ -4,6 +4,9 @@
     <AssemblyName>LazyMoons</AssemblyName>
     <RootNamespace>LazyMoons</RootNamespace>
     <Version>0.1.0</Version>
+    <!-- no debug file: it would put this PC's folder path inside the DLL -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
