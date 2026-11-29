@@ -1,5 +1,10 @@
 # LazyMoons
 
+![Lethal Company: tested on v81](https://img.shields.io/badge/Lethal%20Company-tested%20on%20v81-5b6ee1?style=flat-square&labelColor=1d1f24)
+[![needs: BepInEx 5](https://img.shields.io/badge/needs-BepInEx%205-5b6ee1?style=flat-square&labelColor=1d1f24)](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/)
+[![needs: LethalLevelLoader](https://img.shields.io/badge/needs-LethalLevelLoader-5b6ee1?style=flat-square&labelColor=1d1f24)](https://thunderstore.io/c/lethal-company/p/IAmBatby/LethalLevelLoader/)
+[![licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-5b6ee1?style=flat-square&labelColor=1d1f24)](https://github.com/9-7-8/LC_LazyMoons/blob/HEAD/LICENSE)
+
 **Lots of custom moons, not a lot of RAM?** After you add or update custom moons, the next time you start Lethal Company it loads **all the new ones at once**. LazyMoons lets them sleep in, so that launch uses less memory. Each moon loads when you fly to it.
 
 It's a small performance mod for **moon modpacks** that use **LethalLevelLoader**. There's nothing to set up, and it doesn't change your moons' files.
@@ -45,3 +50,7 @@ Use a mod manager. If you install it by hand, put `LazyMoons.dll` in `BepInEx/pa
 **To undo everything:** remove LazyMoons and delete `BepInEx/cache/scenebundles.txt`. LethalLevelLoader makes a new list the next time you start the game.
 
 The source code is on [GitHub](https://github.com/9-7-8/LC_LazyMoons) (GPL-3.0). LazyMoons was made with AI help (Claude Code).
+
+## Making a video?
+
+**We'd love to see our mods in YouTube videos!** If you use one, please [open an issue on GitHub](https://github.com/9-7-8/LC_LazyMoons/issues/new) and leave us a comment with the link, so we can watch it.
