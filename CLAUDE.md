@@ -3,7 +3,7 @@
 A Lethal Company mod by the user. It stops LethalLevelLoader (LLL) loading every new custom moon on the first launch after they're added or updated. Started 2026-11-28.
 
 - **Repo:** github.com/9-7-8/LC_LazyMoons (public, approved by the user on 2026-11-28). Commit **and push** after every set of changes, only when the build succeeds. Never put the user's name in any file; check before every commit.
-- **Thunderstore:** `9_7_8-LazyMoons`, https://thunderstore.io/c/lethal-company/p/9_7_8/LazyMoons/. 0.1.0 was released 2026-11-28 (categories Mods, BepInEx, Moons, Performance, Client-side, AI Generated), with a GitHub release. Each new release needs the user's yes. Not in any modpack; that needs a yes too.
+- **Thunderstore:** `9_7_8-LazyMoons`, https://thunderstore.io/c/lethal-company/p/9_7_8/LazyMoons/. 0.1.0 was released 2026-11-28 (categories Mods, BepInEx, Moons, Performance, Client-side, AI Generated), with a GitHub release. Each new release needs the user's yes. It's in both of the user's modpacks, 2026.11.27.01 and HomeBase-dev, from Thunderstore (2026-11-28). Never put a build in either one.
 - **Release:** add the version to the csproj and `release/CHANGELOG.md`, build, then run `python -I tools/package_release.py`. It stops if the package has a private name in it. The store page is `release/README.md`.
 - **It's a BepInEx preloader patcher**, not a plugin: `BepInEx/patchers/LazyMoons/LazyMoons.dll`. It has to run before LLL's `Awake`, which reads the list. It patches no game code and doesn't use Unity.
 - **Build:** `dotnet build -c Release src/LazyMoons`. This doesn't copy it into any profile. Never copy a build into a profile while the game is running.
