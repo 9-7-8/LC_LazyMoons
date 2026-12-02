@@ -35,6 +35,8 @@ To undo everything, remove LazyMoons and delete `BepInEx/cache/scenebundles.txt`
 
 ## Testing
 
+**Help test it with two players:** [how to test](test-logs/HOW-TO-TEST.html) (download it and open it in a browser) gives the mods to install, who does what, and where to send the logs.
+
 Every run below is one of our own automated checks, not proof that it has been tested: a probe plugin drove the game, and nobody played it by hand. All were on 2026-11-28, on Lethal Company v81 with LethalLevelLoader (LLL) 1.7.13, on one Windows laptop with 16 GB of RAM, with **one player** hosting a LAN game alone. **No human multiplayer play has been done yet.** The memory comparison used the prototype (then called MoonIndex, the same code under another name); the 0.1.0 build, and then the packaged 0.1.0 DLL, were run again afterwards. The full numbers are in [TESTING.md](https://github.com/9-7-8/LC_LazyMoons/blob/main/TESTING.md).
 
 ### How a test run works
