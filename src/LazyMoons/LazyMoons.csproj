@@ -11,6 +11,8 @@
     <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <Core>$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\RnD-SelfTest\BepInEx\core</Core>
+    <!-- if that profile is gone (Perdix): BepInEx from HomeBase-dev, only read from, never written to -->
+    <Core Condition="!Exists('$(Core)\BepInEx.dll')">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\HomeBase-dev\BepInEx\core</Core>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="BepInEx"><HintPath>$(Core)\BepInEx.dll</HintPath><Private>false</Private></Reference>
