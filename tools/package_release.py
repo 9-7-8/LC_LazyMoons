@@ -39,7 +39,7 @@ with open(at("release", "icon.png"), "rb") as f:
     assert struct.unpack(">II", f.read(24)[16:24]) == (256, 256), "the icon must be 256x256"
 
 dll = at("src", "LazyMoons", "bin", "Release", "netstandard2.1", "LazyMoons.dll")
-for source in ("Patcher.cs", "BundleHeader.cs", "LazyMoons.csproj"):
+for source in sorted(n for n in os.listdir(at("src", "LazyMoons")) if n.endswith((".cs", ".csproj"))):
     assert os.path.getmtime(dll) >= os.path.getmtime(at("src", "LazyMoons", source)), "build again: " + source + " is newer than the DLL"
 
 found = test_code_in(dll)

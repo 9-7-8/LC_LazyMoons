@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using BepInEx;
 using BepInEx.Logging;
 using Mono.Cecil;
@@ -18,12 +17,10 @@ namespace LazyMoons
     /// If anything looks unusual, that file (or the whole list) is left alone and LLL does what it normally does.</summary>
     public static class Patcher
     {
-        const string ManifestVersion = "2"; // the list format this was written for (LLL 1.7.13)
-
         public static IEnumerable<string> TargetDLLs { get; } = new string[0]; // changes no game code
         public static void Patch(AssemblyDefinition _) { }
 
-        static readonly ManualLogSource Log = Logger.CreateLogSource("LazyMoons");
+        internal static readonly ManualLogSource Log = Logger.CreateLogSource("LazyMoons");
 
         public static void Initialize()
         {
@@ -35,21 +32,7 @@ namespace LazyMoons
         {
             var clock = Stopwatch.StartNew();
             string list = Path.Combine(Paths.CachePath, "scenebundles.txt");
-            var known = new Dictionary<string, string[]>(StringComparer.Ordinal); // file name -> the line's 4 parts
-            if (File.Exists(list))
-            {
-                var lines = File.ReadAllLines(list);
-                if (lines.Length > 0 && lines[0].Trim() != ManifestVersion)
-                {
-                    Log.LogWarning($"LLL's list is format '{lines[0]}', not {ManifestVersion}. Leaving it alone.");
-                    return;
-                }
-                foreach (var line in lines.Skip(1))
-                {
-                    var p = line.Split(';');
-                    if (p.Length == 4 && !known.ContainsKey(p[0])) known[p[0]] = p;
-                }
-            }
+            if (!SceneBundleList.TryRead(list, out var known)) return; // file name -> the line's 4 parts
 
             int added = 0, unreadable = 0;
             // LLL matches by file name alone, so a name used by two files can't be described safely
@@ -74,9 +57,7 @@ namespace LazyMoons
             if (added > 0)
             {
                 Directory.CreateDirectory(Paths.CachePath);
-                string temp = list + ".lazymoons";
-                File.WriteAllLines(temp, new[] { ManifestVersion }.Concat(known.Values.Select(p => string.Join(";", p))), Encoding.UTF8);
-                if (File.Exists(list)) File.Replace(temp, list, null); else File.Move(temp, list);
+                SceneBundleList.Write(list, known.Values);
             }
             Log.LogInfo($"Added {added} new or updated moon files to LLL's list without loading them ({unreadable} left to LLL, {clock.ElapsedMilliseconds} ms).");
         }
