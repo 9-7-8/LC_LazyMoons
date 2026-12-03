@@ -20,8 +20,9 @@ LLL takes only the scene's **name** from the path, so `SceneName.unity` is enoug
 ## Map
 | Path | What |
 |---|---|
-| `src/LazyMoons/Patcher.cs` | Updates LLL's list |
-| `src/LazyMoons/BundleHeader.cs` | Reads scene names from a bundle's header, including LZ4 |
+| `src/LazyMoons/Patcher.cs` | Updates LLL's list (the preloader entry point) |
+| `src/LazyMoons/SceneBundleList.cs` | Reads and writes LLL's list file (format `2`) |
+| `src/LazyMoons/BundleHeader.cs`, `Lz4.cs` | Reads scene names from a bundle's header, including LZ4 |
 | `tools/check_headers.py` | Compares headers with a list LLL made itself (a normal first launch, without LazyMoons) |
 | `tools/measure.sh`, `tools/probe/` | Measured launches and the landing test, in the `MoonMem-Test` profile only |
 | `TESTING.md` | Results and what hasn't been tested |

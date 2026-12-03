@@ -44,7 +44,9 @@ LazyMoons is a **BepInEx 5 preloader patcher**, not a plugin. It ships as `BepIn
 | File / class | Job |
 |---|---|
 | `src/LazyMoons/Patcher.cs` (`LazyMoons.Patcher`) | The preloader entry point. `TargetDLLs` (empty), `Patch` (no-op), `Initialize` (wraps `Run` in a try/catch: any exception logs a warning and leaves LLL's list alone). `Run` reads the list, finds new or changed bundles, asks `BundleHeader` for their scenes, and writes the new list. |
-| `src/LazyMoons/BundleHeader.cs` (`LazyMoons.BundleHeader`) | Reads the scene names from a UnityFS bundle's directory block, including LZ4/LZ4HC-compressed headers (own small LZ4 block decoder). Throws on anything it doesn't understand; the caller then leaves that file to LLL. |
+| `src/LazyMoons/SceneBundleList.cs` (`LazyMoons.SceneBundleList`) | LLL's list file format (`BepInEx/cache/scenebundles.txt`, format `2`): `TryRead` (returns false, and logs, for an unknown format, so the list is left alone) and `Write` (replaces the list in one step through a temporary file). |
+| `src/LazyMoons/BundleHeader.cs` (`LazyMoons.BundleHeader`) | Reads the scene names from a UnityFS bundle's directory block, including LZ4/LZ4HC-compressed headers. Throws on anything it doesn't understand; the caller then leaves that file to LLL. |
+| `src/LazyMoons/Lz4.cs` (`LazyMoons.Lz4`) | The small LZ4 block decoder for compressed headers. Throws on bad data. |
 | `src/LazyMoons/LazyMoons.csproj` | netstandard2.1 project, references `BepInEx.dll` and `Mono.Cecil.dll` from a profile's `BepInEx/core` (not copied). No PDB, so no local path ends up in the DLL. |
 | `tools/package_release.py` | Builds the Thunderstore zip, with the test-code and private-name checks (see Building). |
 | `tools/check_headers.py` | Test tool: compares the entries LazyMoons writes with a list LLL made itself on a normal first launch. |
@@ -176,5 +178,5 @@ All runs used the test profile described in the README's Testing section (Lethal
 Licensed under the GPL-3.0; see [LICENSE](LICENSE).
 
 - [LethalLevelLoader](https://thunderstore.io/c/lethal-company/p/IAmBatby/LethalLevelLoader/) by IAmBatby: LazyMoons writes into LLL's own scene-bundle cache, in the format its code defines.
-- The UnityFS header layout and the LZ4 block format are public formats; the reader in `BundleHeader.cs` was written for this mod.
+- The UnityFS header layout and the LZ4 block format are public formats; the reader in `BundleHeader.cs` and `Lz4.cs` was written for this mod.
 - [BepInEx](https://github.com/BepInEx/BepInEx) (preloader patcher API, `Paths`, logging).
