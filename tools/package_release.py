@@ -1,9 +1,27 @@
 """python -I tools/package_release.py
 Builds the Thunderstore package release/LazyMoons-<version>.zip. LazyMoons is a preloader patcher, so its DLL goes in
 BepInEx/patchers (not plugins). Build it first: dotnet build -c Release src/LazyMoons"""
-import json, os, re, struct, zipfile
+import json, os, re, struct, subprocess, sys, zipfile
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Thunderstore's rule: no test code in a release. This mod has none; the check is here so none can slip in later.
+# Searched for in the whole decompiled DLL.
+TEST_CODE = [r"\bSelfTest", r"selftest", r"smoketest", r"\bclass \w*Test\w*\b", r"\bGetCommandLineArgs\b",
+             r"\bGetEnvironmentVariable\b", r"\bTestLog\b"]
+
+def test_code_in(dll):
+    """Every test-code pattern found in the decompiled DLL."""
+    ilspy = os.path.join(os.path.expanduser("~"), ".dotnet", "tools", "ilspycmd")
+    code = subprocess.run([ilspy, dll], capture_output=True, text=True, check=True).stdout
+    assert "class Patcher" in code, "couldn't decompile " + dll
+    return [p for p in TEST_CODE if re.search(p, code, re.I if p.islower() else 0)]
+
+if len(sys.argv) == 3 and sys.argv[1] == "--check":   # python -I tools/package_release.py --check <dll>: only the test-code check
+    found = test_code_in(sys.argv[2])
+    if found: sys.exit("test code in " + sys.argv[2] + ": " + ", ".join(found))
+    print("no test code in", sys.argv[2]); sys.exit(0)
+
 at = lambda *p: os.path.join(R, *p)
 version = re.search(r"<Version>([0-9.]+)</Version>", open(at("src", "LazyMoons", "LazyMoons.csproj"), encoding="utf-8").read()).group(1)
 assert f"## {version}\n" in open(at("release", "CHANGELOG.md"), encoding="utf-8").read(), "no changelog entry for " + version
@@ -23,6 +41,10 @@ with open(at("release", "icon.png"), "rb") as f:
 dll = at("src", "LazyMoons", "bin", "Release", "netstandard2.1", "LazyMoons.dll")
 for source in ("Patcher.cs", "BundleHeader.cs", "LazyMoons.csproj"):
     assert os.path.getmtime(dll) >= os.path.getmtime(at("src", "LazyMoons", source)), "build again: " + source + " is newer than the DLL"
+
+found = test_code_in(dll)
+if found: sys.exit("test code in the release DLL, not packaging: " + ", ".join(found))
+print("release DLL: no test code")
 
 out = at("release", f"LazyMoons-{version}.zip")
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
