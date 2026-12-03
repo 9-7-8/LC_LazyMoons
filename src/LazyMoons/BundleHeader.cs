@@ -29,7 +29,7 @@ namespace LazyMoons
                 switch (flags & 0x3F)
                 {
                     case 0: break;
-                    case 2: case 3: dir = Lz4(dir, (int)unpacked); break;
+                    case 2: case 3: dir = Lz4.DecodeBlock(dir, (int)unpacked); break;
                     default: throw new InvalidDataException("header compression " + (flags & 0x3F));
                 }
             }
@@ -70,30 +70,6 @@ namespace LazyMoons
                 if (bytes.Count > 4096) throw new InvalidDataException("text too long");
             }
             return Encoding.UTF8.GetString(bytes.ToArray());
-        }
-
-        /// <summary>One LZ4 block. Bad data throws (array bounds), and the caller then leaves the file to LLL.</summary>
-        static byte[] Lz4(byte[] src, int size)
-        {
-            var dst = new byte[size];
-            int s = 0, d = 0;
-            while (s < src.Length)
-            {
-                int token = src[s++];
-                int n = token >> 4;
-                if (n == 15) { int b; do { b = src[s++]; n += b; } while (b == 255); }
-                Buffer.BlockCopy(src, s, dst, d, n);
-                s += n; d += n;
-                if (s >= src.Length) break; // the last part has no match
-                int back = src[s] | src[s + 1] << 8;
-                s += 2;
-                if (back == 0 || back > d) throw new InvalidDataException("bad LZ4 data");
-                n = token & 15;
-                if (n == 15) { int b; do { b = src[s++]; n += b; } while (b == 255); }
-                for (n += 4; n > 0; n--, d++) dst[d] = dst[d - back];
-            }
-            if (d != size) throw new InvalidDataException("bad LZ4 length");
-            return dst;
         }
     }
 }
