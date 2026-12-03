@@ -69,7 +69,7 @@ Use a mod manager. If you install it by hand, put `LazyMoons.dll` in `BepInEx/pa
 
 ## Licence
 
-GPL-3.0. LazyMoons was made with AI help (Claude Code).
+GPL-3.0.
 
 ## Testing
 
