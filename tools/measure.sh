@@ -13,6 +13,8 @@ mkdir -p "$HERE/results" "$P/BepInEx/plugins/MoonMemProbe"
 cp "$HERE/probe/bin/Release/netstandard2.1/MoonMemProbe.dll" "$P/BepInEx/plugins/MoonMemProbe/" || exit 2
 rm -f "$P/BepInEx/moonmem.txt" "$P/BepInEx/moonmem.csv" "$P/BepInEx/LogOutput.log"
 [ "$2" = "first" ] && rm -f "$P/BepInEx/cache/scenebundles.txt"
+# Blame Finder in every mod test (her rule, 2026-12-05); skipped with MB_NO_BLAME=1
+[ -f "$(dirname "$0")/../../blame-finder/tools/add-to-profile.sh" ] && sh "$(dirname "$0")/../../blame-finder/tools/add-to-profile.sh" "$P"
 echo "== $1: known moons before launch: $(($(cat "$P/BepInEx/cache/scenebundles.txt" 2>/dev/null | wc -l)))"
 "/c/Program Files (x86)/Steam/steam.exe" -applaunch 1966720 --doorstop-enabled true \
   --doorstop-target-assembly "$(cygpath -w "$P/BepInEx/core/BepInEx.Preloader.dll")" --moonmem $([ "$3" = "land" ] && echo --moonland) >/dev/null 2>&1 </dev/null &
