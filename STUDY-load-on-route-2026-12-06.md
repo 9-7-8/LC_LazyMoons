@@ -87,3 +87,30 @@ Other measurements from the same runs:
 - Solo first, on a copy of the pack with Blame Finder: launch, menu, ship, then the moon tour over all 19 modded moons, comparing commit and Unity memory with this study's runs.
 - Then a **two-copy LAN test** (host plus client): both route to each modded moon; carry one moon's scrap back to the ship; save, quit and reload; a client joins late after a route; check that the client sees the same moon, scrap and monsters, and that nothing desyncs (no "network prefab not found" or hash mismatch errors).
 - Every run's errors are compared with the runs above, so only new errors count.
+
+## One test: BaconMemory + Faster Load (2026-12-06)
+In plain English: with **BaconMemory 1.1.0** and **Faster Load AssetBundles Patcher 1.2.0** added to a copy of the same pack, the memory the 19 moons hold all session went from **884 MB to 249 MB** by Unity's own count: from about **47 MB to about 13 MB per moon**, about 72% less. Outpost 31 dropped from 214 to 24 MB and 38 Crest from 178 to 20 MB. The whole game also got lighter, not only the moons: about **1.6 GB less at the main menu, 1.9 GB less in orbit and at the peak**, and the menu came up about 45 s sooner. No new errors; one warning from BaconMemory (below).
+
+One catch: when the moons' content bundles were unloaded at the menu, Windows got back about the same amount as before (479 MB now, 410 MB before). Part of what a moon holds is now outside Unity's counter (most likely its sounds kept compressed and the bundle's own data), so per moon the real saving is somewhere between that small change and the 34 MB Unity sees. The whole-game drop above is the solid number.
+
+For a 200-moon pack, by Unity's count: about 9.3 GB of moon memory before, about 2.6 GB with both mods. By what Windows gets back on unloading, about 4.3 GB before and about 5.0 GB after, so there that part didn't shrink. Either way, a 200-moon pack is still heavy; these two mods take about 1.6-1.9 GB off everything else.
+
+| | Before (D3, no extra mods) | With BaconMemory + Faster Load | Change |
+|---|---|---|---|
+| Moon memory at the menu, Unity's count (all 19, `Unload(true)` one by one) | 884 MB | 249 MB | -635 MB (-72%) |
+| Per moon, average | 46.5 MB | 13.1 MB | -33 MB |
+| Outpost 31 / 38 Crest | 214 / 178 MB | 24 / 20 MB | -190 / -158 |
+| Biggest moon now | Outpost 31, 214 MB | 823 Bozoros, 36 MB | |
+| Windows commit given back by that unload | 410 MB | 479 MB | +69 |
+| Unity allocated at the menu (everything) | 4,414 MB | 2,491 MB | -1,923 MB |
+| Main menu commit | 10,275-10,388 MB | 8,665-8,727 MB | about -1.6 GB |
+| In the ship (orbit) commit | 13,804 MB | 11,919 MB | -1,885 MB |
+| Landed on 290 Summit | 14,614 MB | 12,491 MB | -2,123 MB |
+| Peak commit (whole run) | 14,886 MB | 12,987 MB | -1,899 MB |
+| Game start to main menu (Blame Finder) | 164.6 s | 113.3-121.0 s | about -45 s |
+
+Per moon, Unity's count at the menu, before -> after (MB): Outpost 31 214 -> 24, 38 Crest 178 -> 20, 823 Bozoros 91 -> 36, 57 Asteroid-13 77 -> 29, 112 Aquatis 50 -> 3, Crystallum 43 -> 8, 82 Solitude 39 -> 4, 84 Junic 38 -> 27, 164 Dreck 26 -> 13, 130 Gorgonzola 25 -> 19, Secret Labs 17 -> 7, 196 Baykal 17 -> 12, 432 Amantia 17 -> 12, 64 Halation 16 -> 11, 276 Makron 13 -> 9, 81 Deadlock 11 -> 9, 989 Scald 5 -> 3, 290 Summit 4 -> 2, 5 Halcyon 3 -> 3.
+
+How it was run: a copy of the same pack (205 plugins with the two mods, Blame Finder, the same probe as above), nothing changed in any real profile. Launch 1 was a warm-up: Faster Load made LZ4 copies of 190 bundles (1.5 GB on disk) and BaconMemory checked 197 bundles at the menu in 28 s and made copies of 81 (1.7 GB on disk). Launch 2: menu only, then `Unload(true)` of each moon's content bundle (like run 3 above). Launch 3: menu, new save, ship, one landing on 290 Summit, back to orbit. BaconMemory reported at the menu: 59 bundles loaded from its copies, 209 long sounds kept compressed, 750 short sounds left to load on first play, "about 671 MB" saved right now. The game's save folder was restored byte-identical; the copy, the downloads and both caches were deleted afterwards.
+
+Errors: every error Blame Finder listed in launch 3 also appeared in run 1 above (the `PlayAudio2Oneshot` NullReferenceException on 290 Summit, navmesh and fire-exit notices, and the probe's own teardown when quitting). None came from either mod. **One warning from BaconMemory:** Enemy Sound Fixes unloads its bundle but keeps what it loaded, so its short sounds that haven't played can't load in that session; BaconMemory then loads that bundle as it is from the next start. Worth a listen with Enemy Sound Fixes before adding it. Not tested: two players, more than one landing, a whole session, and the extra 3.2 GB of disk the two caches need (Faster Load deletes copies unused for 7 days).
