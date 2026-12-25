@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Code clean-up; no change in behaviour.
+
 ## 0.1.0
 
 - First release. After you add or update custom moons, LethalLevelLoader no longer has to load all the new moon scenes on the next launch. Each one loads when you route to it.
