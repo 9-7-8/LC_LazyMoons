@@ -9,7 +9,7 @@
 
 ## What you get
 
-- The first launch after adding or updating moon mods no longer loads all the new moons together.
+- The first launch after adding or updating moon mods loads each new moon only when you route to it, not all of them together.
 - Nothing to set up. It has no settings and never changes your moons' files.
 - If it can't safely read a moon file, it leaves that moon to LethalLevelLoader, which loads it the usual way.
 - It is quick: reading 31 moons took less than a tenth of a second.
